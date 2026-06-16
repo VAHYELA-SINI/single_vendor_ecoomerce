@@ -1,6 +1,6 @@
+import 'dotenv/config'; // MUST be first — loads .env before any other module reads process.env
 import './config/dns.js';
 import express from 'express';
-import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -26,8 +26,7 @@ import orderRoutes from './routes/orderRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 
-// Load environment variables
-dotenv.config();
+// Environment variables already loaded at top via 'dotenv/config' import
 
 // Connect to MongoDB
 connectDB();

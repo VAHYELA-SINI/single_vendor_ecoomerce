@@ -26,11 +26,11 @@ export const VerifyEmail = () => {
   }, [user, error, success, navigate, dispatch]);
 
   const onSubmit = (data) => {
-    dispatch(verifyUserEmail({ code: data.code }));
+    dispatch(verifyUserEmail({ email: user?.email, code: data.code }));
   };
 
   const handleResend = () => {
-    dispatch(resendVerificationCode());
+    dispatch(resendVerificationCode({ email: user?.email }));
     toast.info('Verification code resent to your email.');
   };
 

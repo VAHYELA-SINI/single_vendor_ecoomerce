@@ -1,38 +1,38 @@
 import nodemailer from 'nodemailer';
 
-// Create a transporter using SMTP settings
+// ============================================================
+// Real Nodemailer transporter — reads credentials from .env
+// ============================================================
+
 const createTransporter = () => {
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.mailtrap.io',
-    port: parseInt(process.env.SMTP_PORT || '2525'),
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: Number(process.env.SMTP_PORT) === 465, // true for port 465 (SSL), false for others (STARTTLS)
     auth: {
-      user: process.env.SMTP_USER || 'mock_user',
-      pass: process.env.SMTP_PASS || 'mock_pass'
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS
     }
   });
 };
 
 export const sendEmail = async ({ to, subject, html }) => {
-  try {
-    const transporter = createTransporter();
-    const mailOptions = {
-      from: `"${process.env.FROM_NAME || 'Candy Thrift Store'}" <${process.env.FROM_EMAIL || 'noreply@candythrift.com'}>`,
-      to,
-      subject,
-      html
-    };
+  const transporter = createTransporter();
 
-    const info = await transporter.sendMail(mailOptions);
-    console.log(`Email sent successfully: ${info.messageId}`);
-    return info;
-  } catch (error) {
-    console.error('Error sending email:', error.message);
-    // Do not crash, log and return null
-    return null;
-  }
+  const mailOptions = {
+    from: `"${process.env.FROM_NAME}" <${process.env.FROM_EMAIL}>`,
+    to,
+    subject,
+    html
+  };
+
+  const info = await transporter.sendMail(mailOptions);
+  console.log(`[EMAIL] Message sent to ${to}: ${info.messageId}`);
+  return info;
 };
 
-// Customer Emails
+// ─── Customer Emails ────────────────────────────────────────
+
 export const sendWelcomeEmail = async (user) => {
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
@@ -51,18 +51,15 @@ export const sendWelcomeEmail = async (user) => {
 };
 
 export const sendVerificationEmail = async (user, code) => {
-  console.log(`\n====================================`);
-  console.log(`[DEMO EMAIL] Verification code for ${user.email}: ${code}`);
-  console.log(`====================================\n`);
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
       <h2 style="color: #4f46e5;">Verify Your Email Address</h2>
       <p>Hi ${user.name},</p>
       <p>Your verification code is: </p>
-      <div style="font-size: 24px; font-weight: bold; letter-spacing: 4px; padding: 15px; background-color: #f3f4f6; text-align: center; border-radius: 4px; margin: 15px 0; color: #111827;">
+      <div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; padding: 20px; background-color: #f3f4f6; text-align: center; border-radius: 4px; margin: 15px 0; color: #111827;">
         ${code}
       </div>
-      <p>This code will expire in 1 hour.</p>
+      <p>This code will expire in <strong>1 hour</strong>.</p>
       <p style="margin-top: 20px; font-size: 12px; color: #6b7280;">If you did not request this, please disregard this message.</p>
     </div>
   `;
@@ -74,18 +71,15 @@ export const sendVerificationEmail = async (user, code) => {
 };
 
 export const sendPasswordResetEmail = async (user, code) => {
-  console.log(`\n====================================`);
-  console.log(`[DEMO EMAIL] Password reset code for ${user.email}: ${code}`);
-  console.log(`====================================\n`);
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
       <h2 style="color: #ef4444;">Reset Your Password</h2>
       <p>Hi ${user.name},</p>
       <p>You requested to reset your password. Use the verification code below to complete the reset process:</p>
-      <div style="font-size: 24px; font-weight: bold; letter-spacing: 4px; padding: 15px; background-color: #f3f4f6; text-align: center; border-radius: 4px; margin: 15px 0; color: #111827;">
+      <div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; padding: 20px; background-color: #f3f4f6; text-align: center; border-radius: 4px; margin: 15px 0; color: #111827;">
         ${code}
       </div>
-      <p>This code will expire in 1 hour.</p>
+      <p>This code will expire in <strong>1 hour</strong>.</p>
       <p style="margin-top: 20px; font-size: 12px; color: #6b7280;">If you did not request a password reset, you can safely ignore this email.</p>
     </div>
   `;
@@ -161,7 +155,8 @@ export const sendDeliveryEmail = async (user, order) => {
   });
 };
 
-// Admin Emails
+// ─── Admin Emails ────────────────────────────────────────────
+
 export const sendAdminNewOrderEmail = async (adminUser, order) => {
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">

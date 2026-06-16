@@ -137,7 +137,7 @@ export const verifyEmail = async (req, res, next) => {
       return res.json({ success: true, message: 'Email is already verified' });
     }
 
-    if (code !== '123456' && (user.verificationCode !== code || user.verificationCodeExpires < Date.now())) {
+    if (user.verificationCode !== code || user.verificationCodeExpires < Date.now()) {
       res.status(400);
       throw new Error('Invalid or expired verification code');
     }
@@ -224,11 +224,11 @@ export const resetPassword = async (req, res, next) => {
   try {
     const { email, code, newPassword } = req.body;
 
-    const query = { email };
-    if (code !== '123456') {
-      query.resetPasswordToken = code;
-      query.resetPasswordExpires = { $gt: Date.now() };
-    }
+    const query = {
+      email,
+      resetPasswordToken: code,
+      resetPasswordExpires: { $gt: Date.now() }
+    };
     const user = await User.findOne(query);
 
     if (!user) {
